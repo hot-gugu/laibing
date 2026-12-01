@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>风险管控一张图 · 区域点位</title>
+<style>
+:root{
+  --primary:#0879ff;
+  --primary-hover:#3d8fff;
+  --primary-press:#065fd4;
+  --grad:linear-gradient(100deg,#0879ff,#6654f7);
+  --grad-tab:linear-gradient(135deg,#237cf3,#5659ee);
+  --panel:rgba(247,251,255,.92);
+  --border-shell:1px solid rgba(207,219,236,.78);
+  --border-content:1px solid rgba(190,211,238,.95);
+  --text:#24344d;
+  --title:#172033;
+  --head:#1d2b3f;
+  --aux:#8190a5;
+  --th:#526b91;
+  --ok:#12a36a;
+  --ok-bg:#e8fbf4;
+  --warn:#d98600;
+  --warn-bg:#fff3d9;
+  --danger:#ef2f4f;
+  --danger-bg:#fff4f5;
+  --shadow:0 10px 26px rgba(44,88,148,.1);
+  --shadow-sm:0 8px 20px rgba(45,87,140,.06);
+  --r-shell:12px;
+  --r-btn:8px;
+  --r-sm:6px;
+  --num-font:'D-DIN','Bahnschrift','DIN Alternate','Segoe UI',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{
+  font-family:'PingFang SC','Microsoft YaHei','Segoe UI',sans-serif;
+  font-size:14px;font-weight:400;color:var(--text);
+  background:radial-gradient(1200px 600px at 12% 0%,#eaf3ff 0%,#f4f8fd 45%,#f7fbff 100%);
+  min-height:100vh;padding:14px;
+}
+.page{max-width:1720px;margin:0 auto;display:flex;flex-direction:column;gap:12px;min-height:calc(100vh - 28px);}
+
+/* ---------- 页头 ---------- */
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex:none;}
+.page-head h1{font-size:22px;font-weight:600;color:var(--head);line-height:1.6;letter-spacing:.2px;}
+.page-head p{font-size:14px;font-weight:400;color:#718299;margin-top:7px;}
+.head-right{display:flex;align-items:center;gap:10px;padding-bottom:2px;}
+.chip-select{
+  height:36px;padding:0 12px;display:flex;align-items:center;gap:8px;
+  background:#fff;border:var(--border-content);border-radius:var(--r-btn);
+  color:var(--text);font-size:13px;cursor:pointer;box-shadow:var(--shadow-sm);
+}
+.chip-select:hover{border-color:#9fc2ef;}
+.chip-select .dot{width:6px;height:6px;border-radius:50%;background:var(--ok);}
+.head-time{font-size:12px;color:var(--aux);font-family:var(--num-font);}
+
+/* ---------- 指标卡 ---------- */
+.metric-row{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;flex:none;}
+.metric-card{
+  height:90px;background:linear-gradient(145deg,#ffffff,#f4f9ff);
+  border:var(--border-content);border-radius:var(--r-btn);box-shadow:var(--shadow-sm);
+  padding:12px 14px;display:flex;align-items:center;gap:12px;position:relative;overflow:hidden;
+}
+.metric-card::before{
+  content:'';position:absolute;left:0;right:0;top:0;height:3px;
+  background:linear-gradient(90deg,rgba(8,121,255,.85),rgba(102,84,247,.45),transparent);
+}
+.metric-icon{
+  width:38px;height:38px;border-radius:8px;flex:none;display:flex;align-items:center;justify-content:center;
+  background:rgba(8,121,255,.1);color:var(--primary);font-size:15px;font-weight:500;
+}
+.metric-icon.warn{background:var(--warn-bg);color:var(--warn);}
+.metric-icon.danger{background:var(--danger-bg);color:var(--danger);}
+.metric-icon.ok{background:var(--ok-bg);color:var(--ok);}
+.metric-body{display:flex;flex-direction:column;gap:3px;min-width:0;}
+.metric-label{font-size:12px;color:var(--aux);white-space:nowrap;}
+.metric-value{display:flex;align-items:baseline;gap:4px;}
+.metric-value b{font-family:var(--num-font);font-size:24px;font-weight:500;color:var(--title);line-height:1;}
+.metric-value span{font-size:12px;color:var(--aux);}
+
+/* ---------- 主体三栏 ---------- */
+.main-grid{flex:1;display:grid;grid-template-columns:264px minmax(0,1fr) 340px;gap:12px;min-height:0;}
+.panel{
+  background:var(--panel);border:var(--border-shell);border-radius:var(--r-shell);
+  box-shadow:var(--shadow);padding:14px;display:flex;flex-direction:column;gap:12px;min-height:0;
+}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none;}
+.panel-title{font-size:15px;font-weight:400;color:var(--title);display:flex;align-items:center;gap:8px;}
+.panel-title::before{content:'';width:3px;height:14px;border-radius:2px;background:linear-gradient(180deg,#0879ff,#6a4df5);}
+.panel-sub{font-size:12px;color:var(--aux);}
+
+/* 图层开关 */
+.layer-group{display:flex;flex-direction:column;gap:8px;}
+.layer-item{
+  display:flex;align-items:center;gap:10px;height:38px;padding:0 10px;
+  background:#fff;border:var(--border-content);border-radius:8px;cursor:pointer;user-select:none;
+  transition:border-color .15s,background .15s;
+}
+.layer-item:hover{border-color:#9fc2ef;background:#fbfdff;}
+.layer-item.off{opacity:.55;}
+.layer-swatch{width:14px;height:14px;flex:none;display:flex;align-items:center;justify-content:center;}
+.layer-name{flex:1;font-size:13px;color:var(--text);}
+.layer-count{font-family:var(--num-font);font-size:13px;font-weight:500;color:var(--primary);}
+.layer-check{
+  width:16px;height:16px;border-radius:4px;border:1px solid #cfe1ff;background:var(--primary);
+  position:relative;flex:none;
+}
+.layer-item.off .layer-check{background:#fff;border-color:#d8e2ef;}
+.layer-check::after{
+  content:'';position:absolute;left:5px;top:2px;width:4px;height:8px;
+  border-right:1.6px solid #fff;border-bottom:1.6px solid #fff;transform:rotate(40deg);opacity:1;
+}
+.layer-item.off .layer-check::after{opacity:0;}
+
+/* 区域列表 */
+.area-list{display:flex;flex-direction:column;gap:6px;overflow-y:auto;min-height:0;}
+.area-item{
+  display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:8px;
+  border:1px solid transparent;cursor:pointer;transition:.15s;
+}
+.area-item:hover{background:#f3f8ff;border-color:#dbe8fa;}
+.area-item.active{background:#eef6ff;border-color:#cfe1ff;}
+.area-name{flex:1;font-size:13px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.area-badges{display:flex;gap:4px;flex:none;}
+.badge-mini{
+  min-width:18px;height:18px;padding:0 4px;border-radius:4px;font-family:var(--num-font);
+  font-size:11px;display:flex;align-items:center;justify-content:center;background:#f0f5fb;color:var(--th);
+}
+
+/* ---------- 地图 ---------- */
+.map-panel{position:relative;overflow:hidden;padding:0;}
+.map-toolbar{
+  position:absolute;left:14px;top:14px;z-index:10;display:flex;gap:8px;align-items:center;
+  background:rgba(255,255,255,.94);border:var(--border-content);border-radius:10px;
+  padding:6px;box-shadow:var(--shadow-sm);backdrop-filter:blur(6px);
+}
+.tool-btn{
+  height:30px;padding:0 10px;border:1px solid #d8e2ef;border-radius:6px;background:#fff;
+  font-size:12px;color:var(--text);cursor:pointer;display:flex;align-items:center;gap:6px;
+}
+.tool-btn:hover{border-color:#9fc2ef;color:var(--primary);}
+.tool-btn.active{background:#eef6ff;border-color:#cfe1ff;color:var(--primary);}
+.map-wrap{flex:1;min-height:0;position:relative;background:
+  radial-gradient(600px 400px at 50% 40%,#f8fbff 0%,#f2f7fd 60%,#eef4fb 100%);}
+.map-wrap svg{width:100%;height:100%;display:block;}
+.map-legend{
+  position:absolute;right:14px;bottom:14px;z-index:10;
+  background:rgba(255,255,255,.95);border:var(--border-content);border-radius:10px;
+  padding:10px 12px;box-shadow:var(--shadow-sm);backdrop-filter:blur(6px);
+  display:flex;flex-direction:column;gap:7px;min-width:186px;
+}
+.legend-row{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text);}
+.legend-row svg{width:16px;height:16px;flex:none;}
+.legend-note{font-size:11px;color:var(--aux);line-height:1.5;padding-top:4px;border-top:1px dashed #e7eef8;}
+
+/* SVG 区域与点位 */
+.area-shape{fill:rgba(8,121,255,.045);stroke:rgba(8,121,255,.22);stroke-width:1.2;cursor:pointer;transition:fill .18s,stroke .18s;}
+.area-shape:hover{fill:rgba(8,121,255,.1);stroke:rgba(8,121,255,.45);}
+.area-shape.active{fill:rgba(8,121,255,.13);stroke:var(--primary);stroke-width:2;}
+.area-label{font-size:13px;fill:#3b5273;font-weight:500;pointer-events:none;}
+.area-sub{font-size:10.5px;fill:#8ea0b8;pointer-events:none;}
+
+.pin-hazard{fill:#1f4f86;cursor:pointer;}
+.pin-hazard:hover{fill:var(--primary);}
+.pin-work{fill:#3a5a7d;cursor:pointer;}
+.pin-work:hover{fill:#5078a0;}
+.pin-alarm{fill:#1f4f86;cursor:pointer;}
+.pin-alarm.doing{fill:#fff;stroke:#1f4f86;stroke-width:1.6;}
+.pin-alarm:hover{fill:var(--primary);}
+
+.bubble{cursor:pointer;}
+.bubble circle{fill:#fff;stroke:#1f4f86;stroke-width:1.6;transition:.15s;}
+.bubble text{font-family:var(--num-font);font-size:14px;font-weight:500;fill:#1f4f86;pointer-events:none;text-anchor:middle;}
+.bubble:hover circle{stroke:var(--primary);fill:#eef6ff;}
+.bubble:hover text{fill:var(--primary);}
+
+/* ---------- 右侧详情 ---------- */
+.detail-empty{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+  color:var(--aux);font-size:13px;text-align:center;line-height:1.7;
+}
+.detail-empty .ring{
+  width:56px;height:56px;border-radius:50%;border:2px dashed #cfe1ff;
+  display:flex;align-items:center;justify-content:center;color:#9fc2ef;font-size:20px;
+}
+.area-card{display:none;flex-direction:column;gap:10px;min-height:0;overflow-y:auto;}
+.area-card.show{display:flex;}
+.area-card-head{display:flex;flex-direction:column;gap:4px;padding-bottom:10px;border-bottom:1px solid #e7eef8;}
+.area-card-head .t{font-size:16px;color:var(--title);}
+.area-card-head .s{font-size:12px;color:var(--aux);}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.stat-box{background:#fff;border:var(--border-content);border-radius:8px;padding:10px 12px;}
+.stat-box .l{font-size:12px;color:var(--aux);margin-bottom:4px;}
+.stat-box .v{font-family:var(--num-font);font-size:20px;font-weight:500;color:var(--title);}
+.stat-box .v small{font-size:11px;color:var(--aux);font-weight:400;margin-left:2px;}
+.detail-note{
+  background:#f3f8ff;border:1px solid #dbe8fa;border-radius:8px;padding:10px 12px;
+  font-size:12px;color:#5b7386;line-height:1.7;
+}
+.btn{
+  height:36px;padding:0 14px;border-radius:var(--r-btn);border:1px solid #d8e2ef;background:#fff;
+  font-size:13px;color:var(--text);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  transition:.15s;font-family:inherit;
+}
+.btn:hover{border-color:#9fc2ef;color:var(--primary);}
+.btn-primary{background:var(--grad);border:none;color:#fff;box-shadow:0 7px 16px rgba(52,91,226,.24);}
+.btn-primary:hover{color:#fff;filter:brightness(1.05);}
+.btn-block{width:100%;}
+
+/* 隐患列表（聚合气泡点开） */
+.hz-list{display:flex;flex-direction:column;gap:6px;overflow-y:auto;min-height:0;}
+.hz-row{
+  background:#fff;border:var(--border-content);border-radius:8px;padding:9px 10px;cursor:pointer;transition:.15s;
+}
+.hz-row:hover{border-color:#9fc2ef;box-shadow:var(--shadow-sm);}
+.hz-row .r1{display:flex;align-items:center;gap:6px;}
+.hz-row .code{font-family:var(--num-font);font-size:11.5px;color:var(--aux);}
+.hz-row .title{font-size:13px;color:var(--title);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.hz-row .r2{font-size:11.5px;color:var(--aux);margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+
+/* pill */
+.pill{
+  height:22px;padding:0 8px;border-radius:999px;font-size:12px;display:inline-flex;align-items:center;gap:4px;
+  border:1px solid transparent;white-space:nowrap;
+}
+.pill.gray{background:#f0f5fb;color:var(--th);border-color:#d8e2ef;}
+.pill.blue{background:#eef6ff;color:var(--primary);border-color:#cfe1ff;}
+.pill.ok{background:var(--ok-bg);color:var(--ok);border-color:#bfead8;}
+.pill.warn{background:var(--warn-bg);color:var(--warn);border-color:#f4e0b0;}
+.pill.danger{background:var(--danger-bg);color:var(--danger);border-color:#f6ccd3;}
+
+/* ---------- 弹窗 ---------- */
+.overlay{
+  position:fixed;inset:0;background:rgba(21,38,60,.32);backdrop-filter:blur(2px);
+  display:none;align-items:center;justify-content:center;z-index:60;padding:24px;
+}
+.overlay.show{display:flex;}
+.modal{
+  width:520px;max-width:96vw;max-height:88vh;background:#fff;border-radius:14px;
+  box-shadow:0 24px 60px rgba(25,52,88,.22);display:flex;flex-direction:column;overflow:hidden;
+  animation:pop .18s ease-out;
+}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.985);}to{opacity:1;transform:none;}}
+.modal-head{padding:16px 18px 12px;border-bottom:1px solid #e7eef8;display:flex;gap:12px;align-items:flex-start;}
+.modal-head .mh-main{flex:1;min-width:0;}
+.modal-head .mh-title{font-size:16px;color:var(--title);line-height:1.5;}
+.modal-head .mh-code{font-family:var(--num-font);font-size:11.5px;color:var(--aux);margin-bottom:3px;}
+.modal-head .mh-badges{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;}
+.close-btn{
+  width:30px;height:30px;border-radius:6px;border:1px solid #d8e2ef;background:#fff;cursor:pointer;
+  color:#8190a5;font-size:15px;line-height:1;flex:none;
+}
+.close-btn:hover{border-color:#9fc2ef;color:var(--primary);}
+.modal-body{padding:14px 18px;overflow-y:auto;display:flex;flex-direction:column;gap:12px;}
+.field{display:flex;flex-direction:column;gap:3px;}
+.field .k{font-size:12px;color:var(--aux);}
+.field .v{font-size:13.5px;color:var(--text);line-height:1.6;word-break:break-word;}
+.field .v.num{font-family:var(--num-font);font-size:14px;}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.desc-box{
+  background:#f8fbfe;border:1px solid #e2ebf6;border-radius:8px;padding:10px 12px;
+  font-size:13px;color:var(--text);line-height:1.75;
+}
+.img-thumb{
+  width:100%;height:132px;border-radius:8px;border:1px solid #e2ebf6;overflow:hidden;
+  background:repeating-linear-gradient(135deg,#eef4fb 0 10px,#f6f9fd 10px 20px);
+  display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;
+  color:#8ea0b8;font-size:12px;cursor:zoom-in;position:relative;
+}
+.img-thumb span{font-size:11px;color:#a9b8c9;}
+.img-thumb::after{
+  content:'点击查看大图';position:absolute;right:8px;bottom:6px;font-size:10.5px;color:#a9b8c9;
+  background:rgba(255,255,255,.8);padding:1px 5px;border-radius:3px;
+}
+.video-entry{
+  display:flex;align-items:center;gap:10px;background:#f3f8ff;border:1px solid #dbe8fa;
+  border-radius:8px;padding:10px 12px;cursor:pointer;transition:.15s;
+}
+.video-entry:hover{border-color:#9fc2ef;background:#eef6ff;}
+.video-entry .cam{width:26px;height:26px;border-radius:6px;background:#fff;border:1px solid #cfe1ff;
+  display:flex;align-items:center;justify-content:center;color:var(--primary);font-size:12px;flex:none;}
+.video-entry .txt{flex:1;}
+.video-entry .txt .t{font-size:13px;color:var(--title);}
+.video-entry .txt .s{font-size:11.5px;color:var(--aux);margin-top:2px;}
+.modal-foot{
+  padding:12px 18px;border-top:1px solid #e7eef8;display:flex;gap:10px;align-items:center;justify-content:flex-end;background:#fcfdff;
+}
+.guardian-row{font-size:12.5px;color:var(--aux);margin-right:auto;}
+.guardian-row b{color:var(--text);font-weight:400;}
+
+/* 扫码弹窗 */
+.qr-wrap{display:flex;flex-direction:column;align-items:center;gap:12px;padding:6px 0 2px;}
+.qr-box{
+  width:178px;height:178px;border:1px solid #d8e2ef;border-radius:10px;background:#fff;
+  display:flex;align-items:center;justify-content:center;padding:10px;
+}
+.qr-tip{font-size:13px;color:var(--text);text-align:center;line-height:1.8;max-width:380px;}
+.qr-tip b{color:var(--primary);font-weight:500;}
+.qr-code{
+  font-family:var(--num-font);font-size:12.5px;color:var(--th);background:#f3f8ff;border:1px dashed #cfe1ff;
+  border-radius:6px;padding:6px 10px;letter-spacing:.5px;
+}
+.qr-note{font-size:11.5px;color:var(--aux);text-align:center;}
+
+/* 视频浮层 */
+.video-float{
+  position:fixed;right:22px;bottom:22px;width:420px;background:#fff;border-radius:12px;
+  box-shadow:0 18px 44px rgba(25,52,88,.24);border:1px solid #d8e2ef;overflow:hidden;
+  display:none;z-index:70;
+}
+.video-float.show{display:block;}
+.vf-head{
+  display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid #e7eef8;background:#f8fbfe;
+}
+.vf-head .t{flex:1;font-size:13px;color:var(--title);}
+.vf-head select{
+  height:28px;border:1px solid #d8e2ef;border-radius:6px;background:#fff;font-size:12px;color:var(--text);
+  padding:0 6px;font-family:inherit;cursor:pointer;
+}
+.vf-player{
+  height:212px;background:linear-gradient(160deg,#22304a,#16223a);
+  display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;position:relative;
+}
+.vf-player .play{
+  width:48px;height:48px;border-radius:50%;border:1.6px solid rgba(255,255,255,.5);
+  display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;
+}
+.vf-player .cam-name{font-size:12px;color:rgba(255,255,255,.72);}
+.vf-player .live{
+  position:absolute;left:10px;top:10px;font-size:11px;color:#fff;background:rgba(239,47,79,.9);
+  padding:2px 7px;border-radius:4px;display:flex;align-items:center;gap:4px;
+}
+.vf-player .live i{width:5px;height:5px;border-radius:50%;background:#fff;display:inline-block;}
+.vf-foot{padding:8px 12px;font-size:11.5px;color:var(--aux);border-top:1px solid #e7eef8;display:flex;justify-content:space-between;}
+
+/* toast */
+.toast{
+  position:fixed;left:50%;top:70px;transform:translateX(-50%) translateY(-8px);
+  background:#172033;color:#fff;font-size:13px;padding:9px 16px;border-radius:8px;
+  box-shadow:0 10px 26px rgba(20,36,58,.28);opacity:0;pointer-events:none;transition:.2s;z-index:90;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+@media (max-width:1400px){
+  .metric-row{grid-template-columns:repeat(3,minmax(0,1fr));}
+  .main-grid{grid-template-columns:236px minmax(0,1fr) 300px;}
+}
+@media (max-width:1080px){
+  .main-grid{grid-template-columns:1fr;grid-auto-rows:minmax(240px,auto);}
+  .map-wrap{min-height:420px;}
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- 页头 -->
+  <header class="page-head">
+    <div>
+      <h1>风险管控一张图</h1>
+      <p>按区域撒点 · 隐患 / 危险作业 / 监测报警，点击点位查看详情</p>
+    </div>
+    <div class="head-right">
+      <div class="chip-select"><span class="dot"></span>来宾广投新材料 · 一号厂区</div>
+      <div class="chip-select" id="timeRange">近 30 天</div>
+      <span class="head-time" id="clock"></span>
+    </div>
+  </header>
+
+  <!-- 指标 -->
+  <div class="metric-row">
+    <div class="metric-card">
+      <div class="metric-icon">隐</div>
+      <div class="metric-body">
+        <div class="metric-label">隐患总数</div>
+        <div class="metric-value"><b>9</b><span>条</span></div>
+      </div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-icon warn">待</div>
+      <div class="metric-body">
+        <div class="metric-label">待整改</div>
+        <div class="metric-value"><b>6</b><span>条</span></div>
+      </div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-icon">改</div>
+      <div class="metric-body">
+        <div class="metric-label">整改中</div>
+        <div class="metric-value"><b>3</b><span>条</span></div>
+      </div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-icon">作</div>
+      <div class="metric-body">
+        <div class="metric-label">作业中危险作业</div>
+        <div class="metric-value"><b>2</b><span>项</span></div>
+      </div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-icon danger">警</div>
+      <div class="metric-body">
+        <div class="metric-label">监测报警</div>
+        <div class="metric-value"><b>3</b><span>条</span></div>
+      </div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-icon ok">闭</div>
+      <div class="metric-body">
+        <div class="metric-label">本月闭环率</div>
+        <div class="metric-value"><b>86.2</b><span>%</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 三栏 -->
+  <div class="main-grid">
+
+    <!-- 左：图层 + 区域 -->
+    <aside class="panel">
+      <div class="panel-head">
+        <div class="panel-title">图层</div>
+        <span class="panel-sub">点击切换</span>
+      </div>
+      <div class="layer-group">
+        <div class="layer-item" data-layer="hazard">
+          <span class="layer-swatch">
+            <svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="4.6" fill="#1f4f86"/></svg>
+          </span>
+          <span class="layer-name">隐患点</span>
+          <span class="layer-count">9</span>
+          <span class="layer-check"></span>
+        </div>
+        <div class="layer-item" data-layer="work">
+          <span class="layer-swatch">
+            <svg width="14" height="14" viewBox="0 0 14 14"><polygon points="7,1.5 12.5,4.5 12.5,9.5 7,12.5 1.5,9.5 1.5,4.5" fill="#3a5a7d"/></svg>
+          </span>
+          <span class="layer-name">危险作业点</span>
+          <span class="layer-count">2</span>
+          <span class="layer-check"></span>
+        </div>
+        <div class="layer-item" data-layer="alarm">
+          <span class="layer-swatch">
+            <svg width="14" height="14" viewBox="0 0 14 14"><polygon points="7,2 12.4,11.6 1.6,11.6" fill="#1f4f86"/></svg>
+          </span>
+          <span class="layer-name">监测报警点</span>
+          <span class="layer-count">3</span>
+          <span class="layer-check"></span>
+        </div>
+      </div>
+
+      <div class="panel-head" style="margin-top:2px;">
+        <div class="panel-title">区域</div>
+        <span class="panel-sub">5 个</span>
+      </div>
+      <div class="area-list" id="areaList"></div>
+    </aside>
+
+    <!-- 中：地图 -->
+    <section class="panel map-panel">
+      <div class="map-toolbar">
+        <button class="tool-btn active" data-zoom="all">全厂</button>
+        <button class="tool-btn" data-zoom="focus">聚焦选中区域</button>
+        <button class="tool-btn" id="resetBtn">重置视图</button>
+      </div>
+
+      <div class="map-wrap" id="mapWrap">
+        <svg id="mapSvg" viewBox="0 0 1000 660" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+          <!-- 厂区边界 -->
+          <rect x="34" y="40" width="932" height="580" rx="14" fill="#ffffff" fill-opacity=".55"
+                stroke="#cfe1ff" stroke-width="1.2" stroke-dasharray="8 5"/>
+          <text x="46" y="62" font-size="11" fill="#a0b2c7">厂区边界 · 一号厂区</text>
+
+          <!-- 道路 -->
+          <rect x="34" y="312" width="932" height="32" fill="#f0f6fc"/>
+          <rect x="486" y="40" width="30" height="580" fill="#f0f6fc"/>
+          <text x="700" y="333" font-size="11" fill="#a9b8c9">主运输道路</text>
+
+          <!-- 区域面 -->
+          <g id="areaShapes">
+            <polygon class="area-shape" data-area="a" points="62,74 468,74 468,300 62,300"/>
+            <polygon class="area-shape" data-area="b" points="532,74 938,74 938,300 532,300"/>
+            <polygon class="area-shape" data-area="c" points="62,360 468,360 468,606 62,606"/>
+            <polygon class="area-shape" data-area="d" points="532,360 734,360 734,606 532,606"/>
+            <polygon class="area-shape" data-area="e" points="770,360 938,360 938,606 770,606"/>
+          </g>
+
+          <!-- 区域标签 -->
+          <g id="areaLabels" pointer-events="none">
+            <text class="area-label" x="78" y="96">熔铸车间</text>
+            <text class="area-sub" x="78" y="114">A 区 · 责任人 张××</text>
+            <text class="area-label" x="548" y="96">热轧车间</text>
+            <text class="area-sub" x="548" y="114">B 区 · 责任人 李××</text>
+            <text class="area-label" x="78" y="382">成品仓库</text>
+            <text class="area-sub" x="78" y="400">C 区 · 责任人 王××</text>
+            <text class="area-label" x="548" y="382">危废暂存间</text>
+            <text class="area-sub" x="548" y="400">D 区 · 责任人 赵××</text>
+            <text class="area-label" x="786" y="382">公用工程站</text>
+            <text class="area-sub" x="786" y="400">E 区 · 责任人 周××</text>
+          </g>
+
+          <!-- 隐患层 -->
+          <g id="layerHazard">
+            <circle class="pin-hazard" data-pin="hz-a1" cx="140" cy="150" r="6"/>
+            <circle class="pin-hazard" data-pin="hz-a2" cx="222" cy="150" r="6"/>
+            <circle class="pin-hazard" data-pin="hz-b1" cx="596" cy="196" r="6"/>
+            <circle class="pin-hazard" data-pin="hz-c1" cx="140" cy="440" r="6"/>
+            <circle class="pin-hazard" data-pin="hz-c2" cx="246" cy="440" r="6"/>
+            <circle class="pin-hazard" data-pin="hz-d1" cx="620" cy="436" r="6"/>
+            <circle class="pin-hazard" data-pin="hz-e1" cx="800" cy="540" r="6"/>
+            <!-- 聚合气泡：熔铸车间剩余 2 条 -->
+            <g class="bubble" data-bubble="a">
+              <circle cx="376" cy="206" r="19"/>
+              <text x="376" y="211">2</text>
+            </g>
+          </g>
+
+          <!-- 危险作业层 -->
+          <g id="layerWork">
+            <polygon class="pin-work" data-pin="wk-b1" points="676,116 700,130 700,158 676,172 652,158 652,130"/>
+            <polygon class="pin-work" data-pin="wk-e1" points="846,418 870,432 870,460 846,474 822,460 822,432"/>
+          </g>
+
+          <!-- 监测报警层 -->
+          <g id="layerAlarm">
+            <polygon class="pin-alarm" data-pin="al-a1" points="196,246 214,278 178,278"/>
+            <polygon class="pin-alarm" data-pin="al-b1" points="856,206 874,238 838,238"/>
+            <polygon class="pin-alarm doing" data-pin="al-c1" points="370,516 388,548 352,548"/>
+          </g>
+        </svg>
+      </div>
+
+      <div class="map-legend">
+        <div class="legend-row">
+          <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5" fill="#1f4f86"/></svg>
+          隐患点（待整改 / 整改中）
+        </div>
+        <div class="legend-row">
+          <svg viewBox="0 0 16 16"><polygon points="8,2 13.5,5 13.5,11 8,14 2.5,11 2.5,5" fill="#3a5a7d"/></svg>
+          危险作业点（作业中）
+        </div>
+        <div class="legend-row">
+          <svg viewBox="0 0 16 16"><polygon points="8,2.5 13.5,13 2.5,13" fill="#1f4f86"/></svg>
+          监测报警点（待处置）
+        </div>
+        <div class="legend-row">
+          <svg viewBox="0 0 16 16"><polygon points="8,2.5 13.5,13 2.5,13" fill="none" stroke="#1f4f86" stroke-width="1.6"/></svg>
+          监测报警点（处置中）
+        </div>
+        <div class="legend-row">
+          <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#fff" stroke="#1f4f86" stroke-width="1.4"/><text x="8" y="11.4" font-size="7" fill="#1f4f86" text-anchor="middle" font-family="monospace">2</text></svg>
+          同区域同类聚合
+        </div>
+        <div class="legend-note">点位不使用颜色区分级别；点击区域面或点位查看详情</div>
+      </div>
+    </section>
+
+    <!-- 右：详情 -->
+    <aside class="panel">
+      <div class="panel-head">
+        <div class="panel-title">详情</div>
+        <span class="panel-sub" id="detailSub">未选中</span>
+      </div>
+
+      <div class="detail-empty" id="detailEmpty">
+        <div class="ring">◎</div>
+        <div>点击地图上的区域或点位<br>查看该区域的风险与待办信息</div>
+      </div>
+
+      <div class="area-card" id="areaCard">
+        <div class="area-card-head">
+          <div class="t" id="acName">—</div>
+          <div class="s" id="acSub">—</div>
+        </div>
+        <div class="stat-grid">
+          <div class="stat-box"><div class="l">隐患</div><div class="v" id="acHz">0<small>条</small></div></div>
+          <div class="stat-box"><div class="l">危险作业</div><div class="v" id="acWk">0<small>项</small></div></div>
+          <div class="stat-box"><div class="l">监测报警</div><div class="v" id="acAl">0<small>条</small></div></div>
+          <div class="stat-box"><div class="l">待整改</div><div class="v" id="acTodo">0<small>条</small></div></div>
+        </div>
+        <div class="detail-note" id="acNote">—</div>
+        <button class="btn btn-block" id="acVideo">查看该区域视频</button>
+        <div class="panel-head" style="margin-top:4px;">
+          <div class="panel-title" style="font-size:13px;">本区域隐患</div>
+        </div>
+        <div class="hz-list" id="acHzList"></div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<!-- 弹窗 -->
+<div class="overlay" id="overlay">
+  <div class="modal" id="modal">
+    <div class="modal-head">
+      <div class="mh-main">
+        <div class="mh-code" id="mCode"></div>
+        <div class="mh-title" id="mTitle"></div>
+        <div class="mh-badges" id="mBadges"></div>
+      </div>
+      <button class="close-btn" id="mClose">✕</button>
+    </div>
+    <div class="modal-body" id="mBody"></div>
+    <div class="modal-foot" id="mFoot"></div>
+  </div>
+</div>
+
+<!-- 视频浮层 -->
+<div class="video-float" id="videoFloat">
+  <div class="vf-head">
+    <span class="t">区域视频</span>
+    <select id="camSelect"></select>
+    <button class="close-btn" id="vfClose" style="width:26px;height:26px;font-size:13px;">✕</button>
+  </div>
+  <div class="vf-player">
+    <span class="live"><i></i>LIVE</span>
+    <div class="play">▶</div>
+    <div class="cam-name" id="vfName">—</div>
+  </div>
+  <div class="vf-foot">
+    <span>演示占位，实际接入 GB28181 / RTSP 流</span>
+    <span id="vfArea">—</span>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------------- 演示数据 ---------------- */
+var AREA_META = {
+  a:{name:'熔铸车间', code:'A 区', owner:'张××', note:'熔铸、铸造作业集中区域，动火与高温作业较多。'},
+  b:{name:'热轧车间', code:'B 区', owner:'李××', note:'热轧机组区域，机械设备与高温并存。'},
+  c:{name:'成品仓库', code:'C 区', owner:'王××', note:'成品堆放与叉车作业区域。'},
+  d:{name:'危废暂存间', code:'D 区', owner:'赵××', note:'危废分类暂存，需重点关注标识与防渗。'},
+  e:{name:'公用工程站', code:'E 区', owner:'周××', note:'液氨、天然气等公用工程设施所在区域。'}
+};
+
+var HAZARDS = [
+  {id:'HZ-20261126-01', area:'a', title:'熔铸炉台周边电缆桥架积尘', status:'待整改',
+   loc:'熔铸车间 A 区 1# 熔铸炉台东侧电缆桥架下沿', src:'检查计划',
+   time:'2026-11-26 09:12', reporter:'张××', deadline:'2026-12-02',
+   owner:'张××', desc:'1# 熔铸炉台东侧电缆桥架下沿积尘较厚，存在积热与短路风险，需清理并纳入定期清扫计划。'},
+  {id:'HZ-20261127-02', area:'a', title:'铸造区应急通道被铸锭占用', status:'整改中',
+   loc:'熔铸车间 A 区 铸造工位南侧应急通道', src:'随手拍',
+   time:'2026-11-27 14:26', reporter:'刘××', deadline:'2026-11-30',
+   owner:'张××', desc:'铸造工位南侧应急通道被临时堆放铸锭占用约 3 米，需立即清理并划定禁止堆放线。'},
+  {id:'HZ-20261125-03', area:'a', title:'炉前防护挡板固定螺栓缺失', status:'待整改',
+   loc:'熔铸车间 A 区 2# 熔铸炉前挡板', src:'手动上报',
+   time:'2026-11-25 10:40', reporter:'陈××', deadline:'2026-12-05',
+   owner:'张××', desc:'2# 熔铸炉前防护挡板固定螺栓缺失 2 处，挡板存在倾倒风险，需补齐并紧固。'},
+  {id:'HZ-20261124-04', area:'a', title:'铸造平台临边防护局部破损', status:'待整改',
+   loc:'熔铸车间 A 区 铸造平台北侧临边', src:'检查计划',
+   time:'2026-11-24 16:05', reporter:'张××', deadline:'2026-12-08',
+   owner:'张××', desc:'铸造平台北侧临边防护栏局部破损，缺口宽度约 0.8 米，需修复并加装警示标识。'},
+
+  {id:'HZ-20261127-05', area:'b', title:'热轧机组地沟盖板缺失', status:'待整改',
+   loc:'热轧车间 B 区 精轧机组东侧地沟', src:'检查计划',
+   time:'2026-11-27 08:55', reporter:'李××', deadline:'2026-12-01',
+   owner:'李××', desc:'精轧机组东侧地沟盖板缺失 1 块，形成临边洞口，需补装盖板并挂牌。'},
+
+  {id:'HZ-20261126-06', area:'c', title:'成品垛超高影响消防喷淋', status:'整改中',
+   loc:'成品仓库 C 区 3 号货位东侧', src:'检查计划',
+   time:'2026-11-26 13:20', reporter:'王××', deadline:'2026-11-29',
+   owner:'王××', desc:'3 号货位成品垛高度超出规定，距喷淋头不足 0.5 米，需降垛并划定限高线。'},
+  {id:'HZ-20261125-07', area:'c', title:'叉车充电区无消防器材', status:'待整改',
+   loc:'成品仓库 C 区 叉车充电区', src:'手动上报',
+   time:'2026-11-25 09:30', reporter:'孙××', deadline:'2026-12-10',
+   owner:'王××', desc:'叉车充电区未配置灭火器材，需配置 2 具干粉灭火器并增设充电区安全告知牌。'},
+
+  {id:'HZ-20261127-08', area:'d', title:'危废标签信息不全', status:'待整改',
+   loc:'危废暂存间 D 区 2 号暂存柜', src:'检查计划',
+   time:'2026-11-27 11:15', reporter:'赵××', deadline:'2026-12-03',
+   owner:'赵××', desc:'2 号暂存柜部分危废容器标签缺少产生日期与责任人信息，需重新粘贴合规标签。'},
+
+  {id:'HZ-20261126-09', area:'e', title:'液氨区洗眼器出水不畅', status:'整改中',
+   loc:'公用工程站 E 区 液氨储罐区西侧', src:'检查计划',
+   time:'2026-11-26 15:48', reporter:'周××', deadline:'2026-11-30',
+   owner:'周××', desc:'液氨储罐区西侧洗眼器出水压力不足，需检修管路并做出水试验记录。'}
+];
+
+var WORKS = [
+  {id:'ZY-20261128-011', area:'b', type:'动火作业', level:'一级动火', status:'作业中',
+   plan:'2026-11-28 08:00 ~ 2026-11-28 18:00', elapsed:'已进行 6 小时 20 分',
+   people:'4 人', unit:'内部 · 检修车间', owner:'李××', approver:'安全环保部 陈××',
+   measures:'8 / 9 条已落实', gas:'可燃气体 0%LEL · 氧含量 20.8%', guardian:'郑××',
+   note:'热轧车间 B 区 精轧机组东侧管道焊接，涉及动火与高处交叉作业。'},
+  {id:'ZY-20261128-013', area:'e', type:'受限空间作业', level:'特殊作业', status:'作业中',
+   plan:'2026-11-28 09:30 ~ 2026-11-28 17:30', elapsed:'已进行 4 小时 50 分',
+   people:'3 人', unit:'承包商 · 华泰安装', owner:'周××', approver:'安全环保部 陈××',
+   measures:'6 / 7 条已落实', gas:'硫化氢 0ppm · 氧含量 20.5%', guardian:'吴××',
+   note:'公用工程站 E 区 液氨储罐区旁污水井清淤，需持续通风与气体监测。'}
+];
+
+var ALARMS = [
+  {id:'AL-20261128-021', area:'a', device:'复合型火灾探测器 A-07', category:'火警', status:'待处置',
+   loc:'熔铸车间 A 区 2# 熔铸炉台南侧', time:'2026-11-28 13:42', handler:'—', resp:'已持续 12 分钟'},
+  {id:'AL-20261128-024', area:'b', device:'甲烷探测器 B-12', category:'预警', status:'待处置',
+   loc:'热轧车间 B 区 加热炉燃气阀组间', time:'2026-11-28 13:18', handler:'—', resp:'已持续 36 分钟'},
+  {id:'AL-20261128-018', area:'c', device:'点型感烟探测器 C-05', category:'故障', status:'处置中',
+   loc:'成品仓库 C 区 3 号货位上方', time:'2026-11-28 11:05', handler:'王××', resp:'已响应 2 小时 50 分'}
+];
+
+var CAMERAS = {
+  a:['熔铸车间-炉台东侧枪机','熔铸车间-铸造平台球机'],
+  b:['热轧车间-精轧机组东侧枪机','热轧车间-加热炉阀组间球机'],
+  c:['成品仓库-3 号货位枪机','成品仓库-叉车充电区枪机'],
+  d:['危废暂存间-出入口枪机'],
+  e:['公用工程站-液氨罐区球机','公用工程站-污水井旁枪机']
+};
+
+/* ---------------- 索引 ---------------- */
+var byArea = {a:[],b:[],c:[],d:[],e:[]};
+var areaStat = {};
+['a','b','c','d','e'].forEach(function(k){
+  areaStat[k] = {hz:0, todo:0, wk:0, al:0};
+});
+HAZARDS.forEach(function(h){
+  byArea[h.area].push(h);
+  areaStat[h.area].hz++;
+  if(h.status === '待整改') areaStat[h.area].todo++;
+});
+WORKS.forEach(function(w){ areaStat[w.area].wk++; });
+ALARMS.forEach(function(a){ areaStat[a.area].al++; });
+
+var PINMAP = {};
+HAZARDS.forEach(function(h, i){
+  PINMAP[h.id] = {type:'hazard', data:h};
+});
+WORKS.forEach(function(w){ PINMAP[w.id] = {type:'work', data:w}; });
+ALARMS.forEach(function(a){ PINMAP[a.id] = {type:'alarm', data:a}; });
+
+/* 地图上的点位 ID -> 数据 ID（聚合后部分隐患不在图上单独出现） */
+var PIN_INDEX = {
+  'hz-a1':'HZ-20261126-01','hz-a2':'HZ-20261127-02',
+  'hz-b1':'HZ-20261127-05',
+  'hz-c1':'HZ-20261126-06','hz-c2':'HZ-20261125-07',
+  'hz-d1':'HZ-20261127-08',
+  'hz-e1':'HZ-20261126-09',
+  'wk-b1':'ZY-20261128-011','wk-e1':'ZY-20261128-013',
+  'al-a1':'AL-20261128-021','al-b1':'AL-20261128-024','al-c1':'AL-20261128-018'
+};
+
+/* ---------------- 工具 ---------------- */
+function $(id){ return document.getElementById(id); }
+function esc(s){
+  return String(s).replace(/[&<>"']/g, function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+  });
+}
+var toastTimer = null;
+function toast(msg){
+  var t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2200);
+}
+function statusPill(status){
+  var cls = 'gray';
+  if(status === '待整改' || status === '待处置') cls = 'warn';
+  else if(status === '整改中' || status === '处置中' || status === '作业中') cls = 'blue';
+  return '<span class="pill ' + cls + '">' + esc(status) + '</span>';
+}
+function field(k, v, numCls){
+  return '<div class="field"><div class="k">' + esc(k) + '</div><div class="v' +
+    (numCls ? ' num' : '') + '">' + v + '</div></div>';
+}
+
+/* ---------------- 左栏区域列表 ---------------- */
+function renderAreaList(){
+  var html = '';
+  ['a','b','c','d','e'].forEach(function(k){
+    var m = AREA_META[k], s = areaStat[k];
+    html += '<div class="area-item" data-area="' + k + '">' +
+      '<span class="area-name">' + esc(m.name) + '</span>' +
+      '<span class="area-badges">' +
+        (s.hz ? '<span class="badge-mini" title="隐患">' + s.hz + '</span>' : '') +
+        (s.wk ? '<span class="badge-mini" title="危险作业">' + s.wk + '</span>' : '') +
+        (s.al ? '<span class="badge-mini" title="监测报警">' + s.al + '</span>' : '') +
+      '</span></div>';
+  });
+  $('areaList').innerHTML = html;
+
+  $('areaList').querySelectorAll('.area-item').forEach(function(el){
+    el.addEventListener('click', function(){
+      selectArea(el.getAttribute('data-area'));
+    });
+  });
+}
+
+/* ---------------- 区域选中 ---------------- */
+var currentArea = null;
+function selectArea(key){
+  currentArea = key;
+  document.querySelectorAll('.area-shape').forEach(function(s){
+    s.classList.toggle('active', s.getAttribute('data-area') === key);
+  });
+  document.querySelectorAll('.area-item').forEach(function(it){
+    it.classList.toggle('active', it.getAttribute('data-area') === key);
+  });
+
+  var m = AREA_META[key], s = areaStat[key];
+  $('detailEmpty').style.display = 'none';
+  $('areaCard').classList.add('show');
+  $('detailSub').textContent = m.code;
+  $('acName').textContent = m.name;
+  $('acSub').textContent = m.code + ' · 区域责任人 ' + m.owner;
+  $('acHz').innerHTML = s.hz + '<small>条</small>';
+  $('acWk').innerHTML = s.wk + '<small>项</small>';
+  $('acAl').innerHTML = s.al + '<small>条</small>';
+  $('acTodo').innerHTML = s.todo + '<small>条</small>';
+  $('acNote').textContent = m.note + ' 当前平均整改时长 3.4 天。';
+
+  var list = byArea[key];
+  $('acHzList').innerHTML = list.length ? list.map(function(h){
+    return '<div class="hz-row" data-hz="' + h.id + '">' +
+      '<div class="r1"><span class="code">' + esc(h.id.slice(-3)) + '</span>' +
+      '<span class="title">' + esc(h.title) + '</span></div>' +
+      '<div class="r2">' + statusPill(h.status) + ' ' + esc(h.loc) + '</div></div>';
+  }).join('') : '<div class="detail-note">本区域暂无隐患记录。</div>';
+
+  $('acHzList').querySelectorAll('.hz-row').forEach(function(row){
+    row.addEventListener('click', function(e){
+      e.stopPropagation();
+      openModal('hazard', findById(row.getAttribute('data-hz')));
+    });
+  });
+}
+
+function findById(id){
+  for(var i=0;i<HAZARDS.length;i++){ if(HAZARDS[i].id === id) return HAZARDS[i]; }
+  for(var j=0;j<WORKS.length;j++){ if(WORKS[j].id === id) return WORKS[j]; }
+  for(var k=0;k<ALARMS.length;k++){ if(ALARMS[k].id === id) return ALARMS[k]; }
+  return null;
+}
+
+/* ---------------- 弹窗 ---------------- */
+var overlay = $('overlay');
+
+function openModal(type, data){
+  if(!data) return;
+  var mCode = $('mCode'), mTitle = $('mTitle'), mBadges = $('mBadges'),
+      mBody = $('mBody'), mFoot = $('mFoot');
+  mBody.innerHTML = ''; mFoot.innerHTML = ''; mBadges.innerHTML = '';
+
+  if(type === 'hazard'){
+    mCode.textContent = data.id;
+    mTitle.textContent = data.title;
+    mBadges.innerHTML = statusPill(data.status);
+    mBody.innerHTML =
+      field('位置', esc(data.loc)) +
+      '<div class="field"><div class="k">隐患描述</div><div class="desc-box">' + esc(data.desc) + '</div></div>' +
+      '<div class="field"><div class="k">隐患图片</div>' +
+        '<div class="img-thumb" data-img="' + esc(data.id) + '">现场照片<br><span>仅展示第一张 · 上传于 ' + esc(data.time) + '</span></div></div>' +
+      '<div class="field-row">' +
+        field('隐患来源', esc(data.src)) +
+        field('责任区域责任人', esc(data.owner)) +
+      '</div>' +
+      '<div class="field-row">' +
+        field('上报时间 / 上报人', esc(data.time) + ' · ' + esc(data.reporter)) +
+        field('整改期限', esc(data.deadline), true) +
+      '</div>' +
+      '<div class="video-entry" data-video="' + esc(data.area) + '">' +
+        '<span class="cam">▣</span>' +
+        '<div class="txt"><div class="t">查看该区域视频</div>' +
+        '<div class="s">可播放本区域摄像头，支持切换</div></div>' +
+        '<span class="pill blue">进入</span>' +
+      '</div>';
+    mFoot.innerHTML =
+      '<button class="btn" data-act="transfer">转派</button>' +
+      '<button class="btn btn-primary" data-act="urge">去催办</button>' +
+      '<button class="btn" data-act="detail">详情</button>';
+  }
+
+  if(type === 'work'){
+    mCode.textContent = data.id;
+    mTitle.textContent = data.type + ' · ' + AREA_META[data.area].name;
+    mBadges.innerHTML = '<span class="pill blue">' + esc(data.level) + '</span>' + statusPill(data.status);
+    mBody.innerHTML =
+      field('作业位置', esc(AREA_META[data.area].name + ' · ' + AREA_META[data.area].code)) +
+      '<div class="field-row">' +
+        field('计划起止时间', esc(data.plan), true) +
+        field('已持续时长', esc(data.elapsed)) +
+      '</div>' +
+      '<div class="field-row">' +
+        field('作业人数', esc(data.people), true) +
+        field('作业单位', esc(data.unit)) +
+      '</div>' +
+      '<div class="field-row">' +
+        field('作业负责人', esc(data.owner)) +
+        field('审批人', esc(data.approver)) +
+      '</div>' +
+      '<div class="field-row">' +
+        field('安全措施落实', esc(data.measures)) +
+        field('气体检测', esc(data.gas)) +
+      '</div>' +
+      '<div class="desc-box">' + esc(data.note) + '</div>';
+    mFoot.innerHTML =
+      '<div class="guardian-row">监护人：' + esc(data.guardian) + '</div>' +
+      '<button class="btn" data-act="workdetail">详情</button>' +
+      '<button class="btn btn-primary" data-act="workcam">看现场监控</button>';
+  }
+
+  if(type === 'alarm'){
+    mCode.textContent = data.id;
+    mTitle.textContent = data.device;
+    mBadges.innerHTML = '<span class="pill blue">' + esc(data.category) + '</span>' + statusPill(data.status);
+    mBody.innerHTML =
+      field('报警类别', esc(data.category)) +
+      field('位置', esc(data.loc)) +
+      '<div class="field-row">' +
+        field('报警时间', esc(data.time), true) +
+        field('处置人', esc(data.handler)) +
+      '</div>' +
+      '<div class="field-row">' +
+        field('响应时长', esc(data.resp)) +
+        field('当前状态', esc(data.status)) +
+      '</div>';
+    mFoot.innerHTML =
+      '<button class="btn" data-act="alarmdetail">详情</button>' +
+      '<button class="btn btn-primary" data-act="handle">处置</button>';
+  }
+
+  overlay.classList.add('show');
+  bindModalEvents(type, data);
+}
+
+function closeModal(){
+  overlay.classList.remove('show');
+}
+
+$('mClose').addEventListener('click', closeModal);
+overlay.addEventListener('click', function(e){ if(e.target === overlay) closeModal(); });
+document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeModal(); });
+
+function bindModalEvents(type, data){
+  var body = $('mBody'), foot = $('mFoot');
+
+  var img = body.querySelector('.img-thumb');
+  if(img){
+    img.addEventListener('click', function(){
+      toast('演示页未接入真实图片，实际点击查看原图');
+    });
+  }
+
+  var vid = body.querySelector('[data-video]');
+  if(vid){
+    vid.addEventListener('click', function(){
+      openVideo(vid.getAttribute('data-video'));
+    });
+  }
+
+  foot.querySelectorAll('[data-act]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var act = btn.getAttribute('data-act');
+      if(act === 'urge') toast('已向整改责任人发送催办');
+      else if(act === 'transfer') toast('转派：请选择接收人');
+      else if(act === 'detail') toast('跳转隐患整改详情页');
+      else if(act === 'workcam'){ openVideo(data.area); }
+      else if(act === 'workdetail') toast('跳转危险作业票详情页');
+      else if(act === 'handle') openScan(data);
+      else if(act === 'alarmdetail') toast('跳转监测报警详情页');
+    });
+  });
+}
+
+/* ---------------- 扫码处置 ---------------- */
+function openScan(data){
+  closeModal();
+  $('mCode').textContent = data.id;
+  $('mTitle').textContent = '扫码处置 · ' + data.device;
+  $('mBadges').innerHTML = '<span class="pill blue">' + esc(data.category) + '</span>' + statusPill(data.status);
+  $('mBody').innerHTML =
+    '<div class="qr-tip">请点击<b>去移动端企业微信</b>的<b>安全管理平台</b>，使用<b>扫一扫</b>扫描下方二维码完成处置。</div>' +
+    '<div class="qr-wrap">' +
+      '<div class="qr-box">' + qrSvg() + '</div>' +
+      '<div class="qr-code">处置单号：' + esc(data.id) + '</div>' +
+      '<div class="qr-note">示意二维码，实际由系统按处置单号动态生成</div>' +
+    '</div>';
+  $('mFoot').innerHTML = '<button class="btn btn-primary" id="scanDone">我已完成扫码</button>';
+  overlay.classList.add('show');
+  $('scanDone').addEventListener('click', function(){
+    closeModal();
+    toast('处置已提交，等待现场人员确认');
+  });
+}
+
+function qrSvg(){
+  // 纯装饰性示意图形，不是可扫描的真实二维码
+  var n = 15, cell = 10, pad = 8, size = n * cell + pad * 2;
+  var s = '<svg width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + ' ' + size + '">';
+  s += '<rect width="' + size + '" height="' + size + '" fill="#fff"/>';
+
+  // 数据区（确定性伪随机，保证每次渲染一致）
+  for(var y=0;y<n;y++){
+    for(var x=0;x<n;x++){
+      var inFinder = (x<7&&y<7) || (x>=n-7&&y<7) || (x<7&&y>=n-7);
+      if(inFinder) continue;
+      if(((x*7 + y*13 + x*y*3) % 11) < 4){
+        s += '<rect x="' + (pad+x*cell) + '" y="' + (pad+y*cell) + '" width="' + (cell-1) +
+             '" height="' + (cell-1) + '" fill="#1f2d44"/>';
+      }
+    }
+  }
+
+  // 三个定位角
+  [[0,0],[n-7,0],[0,n-7]].forEach(function(p){
+    var ox = pad + p[0]*cell, oy = pad + p[1]*cell;
+    s += '<rect x="' + ox + '" y="' + oy + '" width="' + (7*cell) + '" height="' + (7*cell) + '" fill="#1f2d44"/>';
+    s += '<rect x="' + (ox+cell) + '" y="' + (oy+cell) + '" width="' + (5*cell) + '" height="' + (5*cell) + '" fill="#fff"/>';
+    s += '<rect x="' + (ox+2*cell) + '" y="' + (oy+2*cell) + '" width="' + (3*cell) + '" height="' + (3*cell) + '" fill="#1f2d44"/>';
+  });
+
+  s += '</svg>';
+  return s;
+}
+
+/* ---------------- 区域视频浮层 ---------------- */
+var currentCamArea = null;
+function openVideo(areaKey){
+  currentCamArea = areaKey;
+  var cams = CAMERAS[areaKey] || [];
+  var sel = $('camSelect');
+  sel.innerHTML = cams.map(function(c, i){
+    return '<option value="' + i + '">' + esc(c) + '</option>';
+  }).join('');
+  $('vfArea').textContent = AREA_META[areaKey].name;
+  $('vfName').textContent = cams[0] || '本区域暂无摄像头';
+  $('videoFloat').classList.add('show');
+}
+$('vfClose').addEventListener('click', function(){
+  $('videoFloat').classList.remove('show');
+});
+$('camSelect').addEventListener('change', function(){
+  var cams = CAMERAS[currentCamArea] || [];
+  var i = parseInt(this.value, 10) || 0;
+  $('vfName').textContent = cams[i] || '—';
+  toast('已切换到：' + (cams[i] || ''));
+});
+
+/* ---------------- 地图交互 ---------------- */
+document.querySelectorAll('.area-shape').forEach(function(shape){
+  shape.addEventListener('click', function(e){
+    e.stopPropagation();
+    selectArea(shape.getAttribute('data-area'));
+  });
+});
+
+document.querySelectorAll('[data-pin]').forEach(function(pin){
+  pin.addEventListener('click', function(e){
+    e.stopPropagation();
+    var id = PIN_INDEX[pin.getAttribute('data-pin')];
+    var info = PINMAP[id];
+    if(!info) return;
+    openModal(info.type, info.data);
+  });
+});
+
+document.querySelector('[data-bubble="a"]').addEventListener('click', function(e){
+  e.stopPropagation();
+  selectArea('a');
+  toast('熔铸车间共 4 条隐患，已在右侧列出');
+});
+
+/* 图层开关 */
+var LAYER_MAP = {hazard:'layerHazard', work:'layerWork', alarm:'layerAlarm'};
+document.querySelectorAll('.layer-item').forEach(function(item){
+  item.addEventListener('click', function(){
+    var layer = item.getAttribute('data-layer');
+    item.classList.toggle('off');
+    var on = !item.classList.contains('off');
+    var targetId = LAYER_MAP[layer];
+    var target = targetId ? document.getElementById(targetId) : null;
+    if(target) target.style.display = on ? '' : 'none';
+  });
+});
+
+/* 工具按钮 */
+document.querySelectorAll('[data-zoom]').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    document.querySelectorAll('[data-zoom]').forEach(function(b){ b.classList.remove('active'); });
+    btn.classList.add('active');
+    if(btn.getAttribute('data-zoom') === 'focus'){
+      if(!currentArea){ toast('请先点选一个区域'); return; }
+      focusArea(currentArea);
+    }
+  });
+});
+$('resetBtn').addEventListener('click', function(){
+  $('mapSvg').setAttribute('viewBox', '0 0 1000 660');
+  document.querySelectorAll('[data-zoom]').forEach(function(b){ b.classList.remove('active'); });
+  document.querySelector('[data-zoom="all"]').classList.add('active');
+});
+
+function focusArea(key){
+  var box = {
+    a:[62,74,468,300],
+    b:[532,74,938,300],
+    c:[62,360,468,606],
+    d:[532,360,734,606],
+    e:[770,360,938,606]
+  }[key];
+  if(!box) return;
+  var pad = 30;
+  var x = box[0]-pad, y = box[1]-pad, w = (box[2]-box[0])+pad*2, h = (box[3]-box[1])+pad*2;
+  $('mapSvg').setAttribute('viewBox', x + ' ' + y + ' ' + w + ' ' + h);
+}
+
+/* 时钟 */
+function tick(){
+  var d = new Date();
+  var p = function(n){ return n<10 ? '0'+n : ''+n; };
+  $('clock').textContent = d.getFullYear() + '-' + p(d.getMonth()+1) + '-' + p(d.getDate()) +
+    ' ' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+}
+tick(); setInterval(tick, 1000);
+
+/* 初始化 */
+renderAreaList();
+
+/* 顶部厂区 / 时间范围（演示占位） */
+document.querySelectorAll('.chip-select').forEach(function(el){
+  el.addEventListener('click', function(){
+    toast('演示页：厂区与时间范围切换入口');
+  });
+});
+
+/* 点击空白取消区域选中 */
+$('mapWrap').addEventListener('click', function(){
+  currentArea = null;
+  document.querySelectorAll('.area-shape').forEach(function(s){ s.classList.remove('active'); });
+  document.querySelectorAll('.area-item').forEach(function(it){ it.classList.remove('active'); });
+  $('areaCard').classList.remove('show');
+  $('detailEmpty').style.display = 'flex';
+  $('detailSub').textContent = '未选中';
+});
+
+})();
+</script>
+</body>
+</html>
